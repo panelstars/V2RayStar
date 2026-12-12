@@ -200,8 +200,8 @@ tr:last-child td{border-bottom:none}
         <div class="card gold-top"><div class="t">کاربران فعال</div><div class="v" id="stActive">—</div><div class="s">از مجموع <span id="stUsers">—</span> کاربر</div></div>
         <div class="card gold-top"><div class="t">اتصال‌های آنلاین</div><div class="v" id="stOnline">—</div><div class="s">کانکشن باز در لحظه</div></div>
         <div class="card gold-top"><div class="t">مصرف کل ترافیک</div><div class="v" id="stTraffic">—</div><div class="s" id="stTrafficSub">مجموع همه کاربران</div></div>
-        <div class="card gold-top"><div class="t">رم (حافظه)</div><div class="v" id="stRam">—</div><div class="bar"><i id="stRamBar"></i></div></div>
-        <div class="card gold-top"><div class="t">دیسک (حافظه ذخیره)</div><div class="v" id="stDisk">—</div><div class="bar"><i id="stDiskBar"></i></div></div>
+        <div class="card gold-top"><div class="t">رم (حافظه)</div><div class="v" id="stRam">—</div><div class="bar"><i id="stRamBar"></i></div><div class="s" id="stRamSub">—</div></div>
+        <div class="card gold-top"><div class="t">دیسک (حافظه ذخیره)</div><div class="v" id="stDisk">—</div><div class="bar"><i id="stDiskBar"></i></div><div class="s" id="stDiskSub">—</div></div>
         <div class="card gold-top"><div class="t">پردازنده (CPU)</div><div class="v" id="stCpu">—</div><div class="s">آپ‌تایم: <span id="stUptime">—</span></div></div>
         <div class="card gold-top admin-only"><div class="t">نمایندگی‌ها</div><div class="v" id="stResellers">—</div><div class="s">پنل‌های فروش ساخته‌شده</div></div>
         <div class="card gold-top"><div class="t">سرورهای فعال</div><div class="v" id="stServers">—</div><div class="s">مکان‌های کانفیگ</div></div>
@@ -384,12 +384,11 @@ async function loadStats() {
     $('#stTrafficSub').textContent = ME && ME.role === 'reseller' && ME.reseller ? 'از سهمیه ' + fmtGB(ME.reseller.volumeGB) : 'مجموع همه کاربران';
     const ram = st.system.ram, disk = st.system.disk;
     $('#stRam').textContent = faNum(ram.pct) + '٪';
-    $('#stRam').dataset.sub = fmtBytes(ram.usedBytes) + ' / ' + fmtBytes(ram.totalBytes);
+    $('#stRamSub').textContent = fmtBytes(ram.usedBytes) + ' از ' + fmtBytes(ram.totalBytes);
     setBar('#stRamBar', ram.pct);
-    $('#stRam').parentElement.querySelector('.s').textContent = fmtBytes(ram.usedBytes) + ' از ' + fmtBytes(ram.totalBytes);
     $('#stDisk').textContent = faNum(disk.pct) + '٪';
+    $('#stDiskSub').textContent = fmtBytes(disk.usedBytes) + ' از ' + fmtBytes(disk.totalBytes);
     setBar('#stDiskBar', disk.pct);
-    $('#stDisk').parentElement.querySelector('.s') && ($('#stDisk').parentElement.querySelectorAll('.s')[0].textContent = fmtBytes(disk.usedBytes) + ' از ' + fmtBytes(disk.totalBytes));
     $('#stCpu').textContent = faNum(st.system.cpuPct) + '٪';
     $('#stUptime').textContent = uptimeStr(st.system.uptime);
     if (st.counts.resellers !== undefined) $('#stResellers').textContent = faNum(st.counts.resellers);
