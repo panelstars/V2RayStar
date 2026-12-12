@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: v2raystar
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node server.js
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false   # رمز پنل مدیر — هنگام دیپلوی وارد می‌شود
+      - key: HF_TOKEN
+        sync: false   # توکن هاگینگ‌فیس برای بکاپ خودکار داده‌ها
+      - key: DATA_REPO
+        value: panelstars/v2raystar-data

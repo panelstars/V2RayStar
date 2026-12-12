@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2RayStar | panelstars</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>⭐</text></svg>">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --navy-1:#0b1220; --navy-2:#111a2e; --navy-3:#1b2740;
+  --gold:#e3b64f; --gold-2:#c99a35; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --orange:#f59e0b;
+  --bg:#eef2f7; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --radius:16px; --shadow:0 6px 24px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:Vazirmatn,Tahoma,system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:15px}
+.hidden{display:none !important}
+button{font-family:inherit; cursor:pointer}
+input,textarea,select{font-family:inherit; font-size:14px; outline:none}
+
+/* ---------- ورود ---------- */
+#loginView{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+  background:radial-gradient(1200px 600px at 80% -10%, #1e3a8a55, transparent), radial-gradient(900px 500px at 10% 110%, #e3b64f22, transparent), var(--navy-1)}
+.login-card{width:100%; max-width:400px; background:#fff; border-radius:22px; padding:36px 30px; box-shadow:0 20px 60px rgba(0,0,0,.35); text-align:center}
+.logo{width:74px; height:74px; border-radius:22px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:38px;
+  background:linear-gradient(135deg,var(--navy-2),var(--navy-3)); box-shadow:0 8px 20px rgba(227,182,79,.35); border:1px solid #e3b64f55}
+.login-card h1{font-size:22px; color:var(--navy-1)}
+.login-card .sub{color:var(--muted); font-size:13px; margin-top:6px}
+.login-card input{width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; margin-top:18px; text-align:center; letter-spacing:1px}
+.login-card button{width:100%; padding:12px; margin-top:14px; border:none; border-radius:12px; font-size:15px; font-weight:700; color:#10182a;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2))}
+.login-card button:active{transform:scale(.98)}
+#loginError{color:var(--red); font-size:13px; margin-top:12px; min-height:18px}
+#loginAnnounce{background:#fef7e7; border:1px solid #f1dc9e; color:#8a6d1f; border-radius:12px; padding:10px 12px; font-size:12.5px; margin-top:16px; text-align:right}
+.foot-brand{margin-top:18px; color:#94a3b8; font-size:11.5px}
+
+/* ---------- چیدمان اصلی ---------- */
+#appView{display:flex; min-height:100vh}
+#sidebar{width:250px; background:linear-gradient(180deg,var(--navy-1),var(--navy-2)); color:#cbd5e1; display:flex; flex-direction:column; position:fixed; top:0; bottom:0; right:0; z-index:50; transition:transform .25s}
+.brand{display:flex; align-items:center; gap:10px; padding:20px 18px; border-bottom:1px solid #ffffff14}
+.brand .blogo{width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--navy-3),#243557); border:1px solid #e3b64f44; display:flex; align-items:center; justify-content:center; font-size:21px}
+.brand b{color:#fff; font-size:16px}
+.brand small{display:block; color:var(--gold); font-size:11px}
+nav{flex:1; padding:12px 10px; overflow-y:auto}
+.nav-item{display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:12px; margin-bottom:4px; cursor:pointer; font-size:14px; color:#cbd5e1; transition:.15s}
+.nav-item:hover{background:#ffffff10}
+.nav-item.active{background:linear-gradient(135deg,#e3b64f22,#e3b64f10); color:var(--gold); border:1px solid #e3b64f33}
+.side-foot{padding:14px 16px; border-top:1px solid #ffffff14; font-size:11px; color:#64748b}
+#btnLogout{width:100%; margin-top:8px; padding:9px; border-radius:10px; border:1px solid #ef444455; background:#ef444414; color:#fca5a5; font-size:13px}
+
+main{flex:1; margin-right:250px; padding:22px; min-width:0}
+#topbar{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+#topbar h2{font-size:19px; color:var(--navy-1)}
+#topbar .spacer{flex:1}
+#btnMenu{display:none; border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:8px 12px; font-size:17px}
+.online-badge{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 14px; font-size:12.5px; color:var(--muted); box-shadow:var(--shadow)}
+.online-badge i{width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- کارت‌ها ---------- */
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px}
+.card{background:var(--card); border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow); border:1px solid var(--line)}
+.card .t{color:var(--muted); font-size:12.5px; margin-bottom:8px}
+.card .v{font-size:22px; font-weight:800; color:var(--navy-1)}
+.card .s{font-size:11.5px; color:var(--muted); margin-top:6px}
+.card.gold-top{border-top:3px solid var(--gold)}
+.bar{height:7px; background:#e9eef5; border-radius:99px; overflow:hidden; margin-top:10px}
+.bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--gold),var(--gold-2)); transition:width .4s}
+.bar i.warn{background:linear-gradient(90deg,var(--orange),#d97706)}
+.bar i.bad{background:linear-gradient(90deg,var(--red),#dc2626)}
+.panel-box{background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); border:1px solid var(--line); margin-top:16px}
+.panel-box h3{font-size:15.5px; color:var(--navy-1); margin-bottom:12px}
+.hint{color:var(--muted); font-size:12.5px; line-height:2}
+.announce-bar{background:#fffbea; border:1px solid #f1dc9e; color:#8a6d1f; padding:12px 16px; border-radius:14px; font-size:13px; margin-bottom:16px}
+
+/* ---------- فرم و دکمه ---------- */
+.btn{border:none; border-radius:11px; padding:10px 16px; font-size:13.5px; font-weight:600}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-2)); color:#10182a}
+.btn-blue{background:var(--blue); color:#fff}
+.btn-ghost{background:#fff; border:1.5px solid var(--line); color:var(--ink)}
+.btn-red{background:#ef444415; color:var(--red); border:1px solid #ef444444}
+.btn-sm{padding:6px 10px; font-size:12px; border-radius:9px}
+.field{margin-bottom:14px}
+.field label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:11px; background:#fff}
+.field textarea{min-height:84px; resize:vertical; line-height:1.9}
+.frow{display:flex; gap:12px}
+.frow .field{flex:1}
+input[type=range]{width:100%; accent-color:var(--gold-2)}
+.range-val{font-size:14px; font-weight:800; color:var(--navy-1); text-align:center; margin-top:6px}
+
+/* ---------- جدول ---------- */
+.tbl-wrap{overflow-x:auto; background:var(--card); border-radius:var(--radius); border:1px solid var(--line); box-shadow:var(--shadow)}
+table{width:100%; border-collapse:collapse; min-width:760px}
+th{background:#f8fafc; color:var(--muted); font-size:12px; font-weight:600; padding:12px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:11px 10px; border-bottom:1px solid #f1f5f9; font-size:13px; vertical-align:middle; white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.chip{display:inline-block; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:600}
+.chip.ok{background:#dcfce7; color:#166534}
+.chip.bad{background:#fee2e2; color:#991b1b}
+.chip.warn{background:#fef3c7; color:#92400e}
+.chip.off{background:#e2e8f0; color:#475569}
+.uuid-mini{font-family:monospace; font-size:11px; color:var(--muted); direction:ltr}
+
+/* ---------- کارت سرور/نماینده ---------- */
+.grid-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+.sv-card{background:var(--card); border-radius:var(--radius); border:1px solid var(--line); box-shadow:var(--shadow); padding:16px}
+.sv-card .head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.sv-card .head .flag{font-size:26px}
+.sv-card .head b{font-size:15px}
+.sv-card .head small{display:block; color:var(--muted); font-size:11.5px}
+.sv-card .meta{font-size:12.5px; color:var(--muted); line-height:2; word-break:break-all}
+.sv-card .acts{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+.sv-card.off{opacity:.55}
+
+/* ---------- مودال ---------- */
+#modalOverlay{position:fixed; inset:0; background:#0f172aaa; z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(3px)}
+.modal{background:#fff; border-radius:18px; width:100%; max-width:520px; max-height:92vh; overflow-y:auto; padding:22px}
+.modal h3{font-size:16px; color:var(--navy-1); margin-bottom:16px}
+.modal .acts{display:flex; gap:10px; justify-content:flex-start; margin-top:18px}
+.flag-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:6px}
+.flag-opt{border:1.5px solid var(--line); border-radius:10px; padding:7px 4px; text-align:center; font-size:18px; cursor:pointer; background:#fff}
+.flag-opt.sel{border-color:var(--gold); background:#fffbeb}
+.flag-opt small{display:block; font-size:9.5px; color:var(--muted)}
+
+#qrBox{display:flex; justify-content:center; padding:10px}
+#qrBox svg{max-width:100%; height:auto}
+.tabs{display:flex; gap:8px; margin-bottom:12px}
+.tabs button{flex:1; padding:8px; border-radius:10px; border:1.5px solid var(--line); background:#fff; font-size:13px}
+.tabs button.sel{background:#fffbeb; border-color:var(--gold); color:#8a6d1f; font-weight:700}
+.link-box{display:flex; gap:8px; margin-top:10px}
+.link-box input{flex:1; padding:9px 12px; border:1.5px solid var(--line); border-radius:10px; font-family:monospace; font-size:11.5px; direction:ltr; text-align:left; color:#334155}
+
+#toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:#0f172a; color:#fff; padding:11px 20px; border-radius:12px; font-size:13px; opacity:0; transition:.25s; z-index:200; pointer-events:none; max-width:88vw; text-align:center}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.ip-line{display:flex; align-items:center; gap:8px; background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-bottom:6px; font-family:monospace; direction:ltr; font-size:12.5px}
+
+@media (max-width:900px){
+  #sidebar{transform:translateX(100%)}
+  #sidebar.open{transform:translateX(0)}
+  main{margin-right:0; padding:14px}
+  #btnMenu{display:inline-block}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .frow{flex-direction:column; gap:0}
+}
+#sideOverlay{position:fixed; inset:0; background:#0f172a66; z-index:40}
+</style>
+</head>
+<body>
+
+<!-- ================= ورود ================= -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="logo">⭐</div>
+    <h1>V2RayStar</h1>
+    <div class="sub">پنل مدیریت کانفیگ — برند panelstars</div>
+    <input id="loginPass" type="password" placeholder="رمز پنل را وارد کنید" autocomplete="current-password">
+    <button id="btnLogin">ورود به پنل</button>
+    <div id="loginError"></div>
+    <div id="loginAnnounce" class="hidden"></div>
+    <div class="foot-brand">V2RayStar v2.0 — اجرای رایگان روی هاگینگ‌فیس</div>
+  </div>
+</div>
+
+<!-- ================= اپ ================= -->
+<div id="appView" class="hidden">
+  <div id="sideOverlay" class="hidden"></div>
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="blogo">⭐</div>
+      <div><b>V2RayStar</b><small id="sidePanelName">panelstars</small></div>
+    </div>
+    <nav id="nav">
+      <div class="nav-item active" data-tab="dashboard">📊 داشبورد</div>
+      <div class="nav-item" data-tab="users">👥 کاربران</div>
+      <div class="nav-item admin-only" data-tab="servers">🖥️ سرورها و پرچم‌ها</div>
+      <div class="nav-item admin-only" data-tab="resellers">🏢 نمایندگی‌ها</div>
+      <div class="nav-item admin-only" data-tab="settings">⚙️ تنظیمات</div>
+    </nav>
+    <div class="side-foot">
+      <div id="sideRole">حساب: مدیر</div>
+      <button id="btnLogout">خروج از حساب</button>
+    </div>
+  </aside>
+
+  <main>
+    <div id="topbar">
+      <button id="btnMenu">☰</button>
+      <h2 id="pageTitle">داشبورد</h2>
+      <div class="spacer"></div>
+      <div class="online-badge"><i></i><span id="onlineCount">۰ آنلاین</span></div>
+    </div>
+
+    <!-- داشبورد -->
+    <section id="tab-dashboard">
+      <div id="announceBar" class="announce-bar hidden"></div>
+      <div class="cards">
+        <div class="card gold-top"><div class="t">کاربران فعال</div><div class="v" id="stActive">—</div><div class="s">از مجموع <span id="stUsers">—</span> کاربر</div></div>
+        <div class="card gold-top"><div class="t">اتصال‌های آنلاین</div><div class="v" id="stOnline">—</div><div class="s">کانکشن باز در لحظه</div></div>
+        <div class="card gold-top"><div class="t">مصرف کل ترافیک</div><div class="v" id="stTraffic">—</div><div class="s" id="stTrafficSub">مجموع همه کاربران</div></div>
+        <div class="card gold-top"><div class="t">رم (حافظه)</div><div class="v" id="stRam">—</div><div class="bar"><i id="stRamBar"></i></div></div>
+        <div class="card gold-top"><div class="t">دیسک (حافظه ذخیره)</div><div class="v" id="stDisk">—</div><div class="bar"><i id="stDiskBar"></i></div></div>
+        <div class="card gold-top"><div class="t">پردازنده (CPU)</div><div class="v" id="stCpu">—</div><div class="s">آپ‌تایم: <span id="stUptime">—</span></div></div>
+        <div class="card gold-top admin-only"><div class="t">نمایندگی‌ها</div><div class="v" id="stResellers">—</div><div class="s">پنل‌های فروش ساخته‌شده</div></div>
+        <div class="card gold-top"><div class="t">سرورهای فعال</div><div class="v" id="stServers">—</div><div class="s">مکان‌های کانفیگ</div></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>🚀 راهنمای سریع — اتصال با سرعت و پینگ بهتر</h3>
+        <div class="hint">
+          ۱) از تب «کاربران» لینک ساب را کپی کنید و در اپ (v2rayNG / Hiddify) به‌عنوان Subscription اضافه کنید.<br>
+          ۲) بعد از هر آپدیت ساب، اسم هر کانفیگ حجم و روزهای باقی‌مانده را نشان می‌دهد.<br>
+          ۳) برای پینگ کمتر: دکمه زیر IPهای دامنه پنل را برمی‌گرداند؛ سریع‌ترین IP را در اپ تست کنید و در تب «سرورها» داخل فیلد «IPهای ترجیحی» همان سرور بگذارید — ساب خودش کانفیگ با IP دلخواه می‌سازد.
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn btn-blue" id="btnResolveDomain">دریافت IPهای دامنه پنل</button>
+          <button class="btn btn-ghost" id="btnCopyPanelUrl">کپی آدرس پنل</button>
+        </div>
+        <div id="domainIps" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- کاربران -->
+    <section id="tab-users" class="hidden">
+      <div class="panel-box" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+        <input id="userSearch" placeholder="جستجوی نام کاربر…" style="flex:1; min-width:180px; padding:10px 12px; border:1.5px solid var(--line); border-radius:11px">
+        <button class="btn btn-gold" id="btnAddUser">＋ کاربر جدید</button>
+      </div>
+      <div class="tbl-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>نام</th><th>وضعیت</th><th>حجم کل</th><th>مصرف</th><th>روز باقی‌مانده</th><th>لینک ساب</th><th>عملیات</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- سرورها -->
+    <section id="tab-servers" class="hidden">
+      <div class="panel-box" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+        <div class="hint" style="flex:1">دامنه پیش‌فرض همه کانفیگ‌ها: <b id="defaultDomainInfo" style="direction:ltr; display:inline-block"></b><br>آدرس سرور را خالی بگذارید تا همین دامنه استفاده شود.</div>
+        <button class="btn btn-gold" id="btnAddServer">＋ سرور جدید</button>
+      </div>
+      <div class="grid-cards" id="serversList" style="margin-top:14px"></div>
+    </section>
+
+    <!-- نمایندگی‌ها -->
+    <section id="tab-resellers" class="hidden">
+      <div class="panel-box" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+        <div class="hint" style="flex:1">برای هر نمایندگی: نام + رمز + حجم (۱۰۰ گیگ تا ۱ ترابایت). نماینده با همان رمز از صفحه ورود همین پنل وارد می‌شود و فقط کاربران خودش را می‌بیند.</div>
+        <button class="btn btn-gold" id="btnAddReseller">＋ پنل نمایندگی جدید</button>
+      </div>
+      <div class="grid-cards" id="resellersList" style="margin-top:14px"></div>
+    </section>
+
+    <!-- تنظیمات -->
+    <section id="tab-settings" class="hidden">
+      <div class="panel-box" style="max-width:560px">
+        <h3>تنظیمات پنل</h3>
+        <div class="field"><label>نام پنل (همه‌جا نشان داده می‌شود)</label><input id="setPanelName"></div>
+        <div class="field"><label>رمز جدید مدیر (خالی = بدون تغییر)</label><input id="setPassword" type="text" placeholder="رمز فعلی را نگه می‌دارد"></div>
+        <div class="field"><label>متن خوش‌آمد / اطلاعیه</label><textarea id="setAnnounce"></textarea></div>
+        <button class="btn btn-gold" id="btnSaveSettings">ذخیره تنظیمات</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= مودال‌ها ================= -->
+<div id="modalOverlay" class="hidden"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+<script>
+/* ============ ابزارها ============ */
+const $ = (s) => document.querySelector(s);
+const faNum = (v) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+function fmtBytes(b) {
+  if (b >= 1e12) return faNum(Math.round((b / 1e12) * 100) / 100) + ' تی‌ب';
+  if (b >= 1e9) return faNum(Math.round((b / 1e9) * 100) / 100) + ' گیگ';
+  if (b >= 1e6) return faNum(Math.round((b / 1e6) * 100) / 10) + ' مگ';
+  return faNum(b) + ' بایت';
+}
+function fmtGB(gb) { return gb >= 1024 ? faNum(Math.round((gb / 1024) * 100) / 100) + ' ترابایت' : faNum(Math.round(gb * 10) / 10) + ' گیگ'; }
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast('کپی شد ✓'); }
+  catch (_) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('کپی شد ✓'); } catch (e) { toast('کپی نشد — دستی انتخاب کنید'); }
+    ta.remove();
+  }
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+
+/* ============ وضعیت ============ */
+let TOKEN = sessionStorage.getItem('vs_token') || '';
+let ROLE = null, ME = null, TAB = 'dashboard';
+let USERS = [], SERVERS = [], RESELLERS = [], DEFAULT_DOMAIN = '';
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: { 'Content-Type': 'application/json', ...(TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401 && TOKEN && path !== '/api/login') { logout(true); throw new Error('نشست منقضی شد'); }
+  if (!res.ok) throw new Error(j.error || 'خطای ' + res.status);
+  return j;
+}
+
+/* ============ ورود / خروج ============ */
+async function doLogin() {
+  const pass = $('#loginPass').value.trim();
+  if (!pass) return;
+  $('#btnLogin').disabled = true; $('#loginError').textContent = '';
+  try {
+    const j = await api('/api/login', { method: 'POST', body: { password: pass } });
+    TOKEN = j.token; sessionStorage.setItem('vs_token', TOKEN);
+    await bootApp();
+  } catch (e) { $('#loginError').textContent = e.message; }
+  $('#btnLogin').disabled = false;
+}
+function logout(silent) {
+  TOKEN = ''; ROLE = null; ME = null; sessionStorage.removeItem('vs_token');
+  $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
+  if (!silent) toast('خارج شدید');
+}
+$('#btnLogin').onclick = doLogin;
+$('#loginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+$('#btnLogout').onclick = () => logout(false);
+
+/* ============ بوت اپ ============ */
+async function bootApp() {
+  ME = await api('/api/me');
+  ROLE = ME.role;
+  $('#loginView').classList.add('hidden');
+  $('#appView').classList.remove('hidden');
+  $('#sidePanelName').textContent = ME.panelName || 'panelstars';
+  document.title = 'V2RayStar | ' + (ME.panelName || 'panelstars');
+  $('#sideRole').textContent = ROLE === 'admin' ? 'حساب: مدیر کل' : 'حساب نمایندگی: ' + (ME.reseller ? ME.reseller.name : '');
+  document.querySelectorAll('.admin-only').forEach((el) => el.classList.toggle('hidden', ROLE !== 'admin'));
+  if (ME.announce) { $('#announceBar').textContent = ME.announce; $('#announceBar').classList.remove('hidden'); }
+  else $('#announceBar').classList.add('hidden');
+  setTab('dashboard');
+  loadAll();
+}
+async function loadAll() {
+  loadStats();
+  loadUsers();
+  if (ROLE === 'admin') { loadServers(); loadResellers(); loadSettings(); }
+}
+
+/* ============ تب‌ها ============ */
+const TITLES = { dashboard: 'داشبورد', users: 'کاربران', servers: 'سرورها و پرچم‌ها', resellers: 'نمایندگی‌ها', settings: 'تنظیمات' };
+function setTab(t) {
+  TAB = t;
+  document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === t));
+  ['dashboard', 'users', 'servers', 'resellers', 'settings'].forEach((x) => $('#tab-' + x).classList.toggle('hidden', x !== t));
+  $('#pageTitle').textContent = TITLES[t];
+  $('#sidebar').classList.remove('open'); $('#sideOverlay').classList.add('hidden');
+  if (t === 'dashboard') loadStats();
+  if (t === 'users') loadUsers();
+  if (t === 'servers' && ROLE === 'admin') loadServers();
+  if (t === 'resellers' && ROLE === 'admin') loadResellers();
+}
+document.querySelectorAll('.nav-item').forEach((n) => n.onclick = () => setTab(n.dataset.tab));
+$('#btnMenu').onclick = () => { $('#sidebar').classList.add('open'); $('#sideOverlay').classList.remove('hidden'); };
+$('#sideOverlay').onclick = () => { $('#sidebar').classList.remove('open'); $('#sideOverlay').classList.add('hidden'); };
+
+/* ============ آمار ============ */
+function uptimeStr(sec) {
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+  return (d ? faNum(d) + ' روز ' : '') + faNum(h) + ' ساعت ' + faNum(m) + ' دقیقه';
+}
+async function loadStats() {
+  try {
+    const st = await api('/api/stats');
+    $('#stActive').textContent = faNum(st.counts.active);
+    $('#stUsers').textContent = faNum(st.counts.users);
+    $('#stOnline').textContent = faNum(st.counts.online);
+    $('#onlineCount').textContent = faNum(st.counts.online) + ' آنلاین';
+    $('#stTraffic').textContent = fmtBytes(st.traffic.usedBytes);
+    $('#stTrafficSub').textContent = ME && ME.role === 'reseller' && ME.reseller ? 'از سهمیه ' + fmtGB(ME.reseller.volumeGB) : 'مجموع همه کاربران';
+    const ram = st.system.ram, disk = st.system.disk;
+    $('#stRam').textContent = faNum(ram.pct) + '٪';
+    $('#stRam').dataset.sub = fmtBytes(ram.usedBytes) + ' / ' + fmtBytes(ram.totalBytes);
+    setBar('#stRamBar', ram.pct);
+    $('#stRam').parentElement.querySelector('.s').textContent = fmtBytes(ram.usedBytes) + ' از ' + fmtBytes(ram.totalBytes);
+    $('#stDisk').textContent = faNum(disk.pct) + '٪';
+    setBar('#stDiskBar', disk.pct);
+    $('#stDisk').parentElement.querySelector('.s') && ($('#stDisk').parentElement.querySelectorAll('.s')[0].textContent = fmtBytes(disk.usedBytes) + ' از ' + fmtBytes(disk.totalBytes));
+    $('#stCpu').textContent = faNum(st.system.cpuPct) + '٪';
+    $('#stUptime').textContent = uptimeStr(st.system.uptime);
+    if (st.counts.resellers !== undefined) $('#stResellers').textContent = faNum(st.counts.resellers);
+    $('#stServers').textContent = faNum(st.counts.servers);
+  } catch (e) { if (TAB === 'dashboard') toast(e.message); }
+}
+function setBar(sel, pct) {
+  const el = $(sel); el.style.width = Math.min(100, pct) + '%';
+  el.classList.toggle('warn', pct >= 70 && pct < 90);
+  el.classList.toggle('bad', pct >= 90);
+}
+setInterval(() => { if (!$('#appView').classList.contains('hidden') && TAB === 'dashboard') loadStats(); }, 20000);
+
+/* ============ کاربران ============ */
+async function loadUsers() {
+  try {
+    USERS = (await api('/api/users')).users;
+    renderUsers();
+  } catch (e) { toast(e.message); }
+}
+function statusChip(s) {
+  const map = { active: ['ok', 'فعال'], expired: ['bad', 'منقضی'], quota: ['warn', 'حجم تمام'], disabled: ['off', 'غیرفعال'] };
+  const [c, t] = map[s] || ['off', '—'];
+  return `<span class="chip ${c}">${t}</span>`;
+}
+function renderUsers() {
+  const q = ($('#userSearch').value || '').trim().toLowerCase();
+  const list = USERS.filter((u) => !q || (u.name || '').toLowerCase().includes(q));
+  $('#usersBody').innerHTML = list.map((u) => {
+    const pct = u.volumeGB > 0 ? Math.min(100, (u.usedGB / u.volumeGB) * 100) : 0;
+    const sub = location.origin + '/sub/' + u.uuid;
+    return `<tr>
+      <td><b>${esc(u.name)}</b><br><span class="uuid-mini">${u.uuid.slice(0, 13)}…</span></td>
+      <td>${statusChip(u.status)}</td>
+      <td>${fmtGB(u.volumeGB)}</td>
+      <td style="min-width:130px">
+        <div class="bar"><i class="${pct >= 90 ? 'bad' : pct >= 70 ? 'warn' : ''}" style="width:${pct}%"></i></div>
+        <span style="font-size:11px;color:var(--muted)">${faNum(u.usedGB)} / ${fmtGB(u.volumeGB)}</span>
+      </td>
+      <td>${u.days === null ? '—' : faNum(u.days)}</td>
+      <td><button class="btn btn-sm btn-blue" onclick="copyText('${sub}')">کپی ساب</button></td>
+      <td>
+        <button class="btn btn-sm btn-ghost" onclick="showQR('${u.uuid}', '${esc(u.name).replace(/'/g, '')}')">QR</button>
+        <button class="btn btn-sm btn-ghost" onclick="editUser('${u.id}')">ویرایش</button>
+        <button class="btn btn-sm btn-ghost" onclick="resetUser('${u.id}')">صفر</button>
+        <button class="btn btn-sm btn-red" onclick="delUser('${u.id}')">حذف</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">هنوز کاربری نساخته‌اید — «کاربر جدید» را بزنید</td></tr>';
+}
+$('#userSearch').oninput = renderUsers;
+
+function openModal(html) { $('#modalBox').innerHTML = html; $('#modalOverlay').classList.remove('hidden'); }
+function closeModal() { $('#modalOverlay').classList.add('hidden'); }
+$('#modalOverlay').onclick = (e) => { if (e.target === e.currentTarget) closeModal(); };
+
+function userModal(u) {
+  const isEdit = !!u;
+  const vol = u ? u.volumeGB : 100, days = u ? u.days : 30;
+  openModal(`
+    <h3>${isEdit ? 'ویرایش کاربر' : 'کاربر جدید'}</h3>
+    <div class="field"><label>نام</label><input id="umName" value="${isEdit ? esc(u.name) : ''}" placeholder="مثلاً: کاربر موبایل"></div>
+    <div class="field"><label>حجم (${fmtGB(vol)})</label>
+      <input type="range" id="umVol" min="5" max="1024" step="5" value="${vol}">
+      <div class="range-val" id="umVolVal">${fmtGB(vol)}</div>
+    </div>
+    <div class="field"><label>مدت (روز)</label><input type="number" id="umDays" min="1" max="3650" value="${days}"></div>
+    ${isEdit ? `<div class="field"><label>وضعیت</label><select id="umEnabled"><option value="1" ${u.enabled ? 'selected' : ''}>فعال</option><option value="0" ${!u.enabled ? 'selected' : ''}>غیرفعال</option></select></div>` : ''}
+    <div class="acts">
+      <button class="btn btn-gold" id="umSave">${isEdit ? 'ذخیره' : 'ساخت کاربر'}</button>
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+    </div>`);
+  $('#umVol').oninput = () => $('#umVolVal').textContent = fmtGB(+$('#umVol').value);
+  $('#umSave').onclick = async () => {
+    const body = { name: $('#umName').value.trim() || 'کاربر', volumeGB: +$('#umVol').value, days: +$('#umDays').value };
+    try {
+      if (isEdit) { body.enabled = $('#umEnabled').value === '1'; await api('/api/users/' + u.id, { method: 'PUT', body }); toast('ذخیره شد ✓'); }
+      else { await api('/api/users', { method: 'POST', body }); toast('کاربر ساخته شد ✓'); }
+      closeModal(); loadUsers();
+    } catch (e) { toast(e.message); }
+  };
+}
+$('#btnAddUser').onclick = () => userModal(null);
+function editUser(id) { const u = USERS.find((x) => x.id === id); if (u) userModal(u); }
+async function delUser(id) {
+  if (!confirm('این کاربر و همه کانفیگ‌هایش حذف شود؟')) return;
+  try { await api('/api/users/' + id, { method: 'DELETE' }); toast('حذف شد'); loadUsers(); } catch (e) { toast(e.message); }
+}
+async function resetUser(id) {
+  if (!confirm('مصرف این کاربر صفر شود؟')) return;
+  try { await api('/api/users/' + id + '/reset', { method: 'POST' }); toast('مصرف صفر شد'); loadUsers(); } catch (e) { toast(e.message); }
+}
+
+/* ============ QR و ساب ============ */
+async function showQR(uuid, name) {
+  const sub = location.origin + '/sub/' + uuid;
+  openModal(`
+    <h3>QR و لینک ساب — ${esc(name)}</h3>
+    <div class="tabs">
+      <button id="qrTabSub" class="sel">QR لینک ساب</button>
+      <button id="qrTabCfg">QR کانفیگ اول</button>
+    </div>
+    <div id="qrBox"></div>
+    <div class="link-box"><input id="qrLink" readonly value="${sub}"><button class="btn btn-sm btn-blue" onclick="copyText(document.getElementById('qrLink').value)">کپی</button></div>
+    <div class="hint" style="margin-top:10px">برای v2rayNG: Subscriptions → + → همین لینک را بچسبانید و آپدیت بزنید.<br>برای Hiddify/NekoBox/Streisand: QR ساب را اسکن کنید.</div>
+    <div class="acts"><button class="btn btn-ghost" onclick="closeModal()">بستن</button></div>`);
+  const draw = (text, box) => {
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(text, 'Byte'); qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4 });
+    } catch (e) { box.innerHTML = '<div class="hint">QR آماده نشد — لینک را کپی کنید</div>'; }
+  };
+  draw(sub, $('#qrBox'));
+  $('#qrTabSub').onclick = () => { $('#qrTabSub').classList.add('sel'); $('#qrTabCfg').classList.remove('sel'); draw(sub, $('#qrBox')); };
+  $('#qrTabCfg').onclick = async () => {
+    $('#qrTabCfg').classList.add('sel'); $('#qrTabSub').classList.remove('sel');
+    try {
+      const res = await fetch(sub); const lines = atob(await res.text()).split('\n').filter(Boolean);
+      draw(lines[0] || sub, $('#qrBox'));
+    } catch (e) { draw(sub, $('#qrBox')); }
+  };
+}
+
+/* ============ سرورها ============ */
+const FLAGS = [['🇩🇪', 'آلمان'], ['🇺🇸', 'آمریکا'], ['🇬🇧', 'انگلیس'], ['🇫🇷', 'فرانسه'], ['🇳🇱', 'هلند'], ['🇹🇷', 'ترکیه'], ['🇸🇪', 'سوئد'], ['🇫🇮', 'فنلاند'], ['🇯🇵', 'ژاپن'], ['🇸🇬', 'سنگاپور'], ['🇨🇦', 'کانادا'], ['🇷🇺', 'روسیه'], ['🇦🇪', 'امارات'], ['🇴🇲', 'عمان'], ['🇶🇦', 'قطر'], ['🇮🇳', 'هند'], ['🇰🇷', 'کره'], ['🇦🇺', 'استرالیا'], ['🇧🇷', 'برزیل'], ['🇨🇭', 'سوئیس'], ['🇮🇹', 'ایتالیا'], ['🇪🇸', 'اسپانیا']];
+let FLAG_SEL = '🇺🇸';
+
+async function loadServers() {
+  try {
+    const j = await api('/api/servers');
+    SERVERS = j.servers; DEFAULT_DOMAIN = j.defaultDomain;
+    $('#defaultDomainInfo').textContent = DEFAULT_DOMAIN;
+    renderServers();
+  } catch (e) { toast(e.message); }
+}
+function renderServers() {
+  $('#serversList').innerHTML = SERVERS.map((s) => `
+    <div class="sv-card ${s.enabled ? '' : 'off'}">
+      <div class="head"><span class="flag">${esc(s.flag)}</span><div><b>${esc(s.name)}</b><small>${s.enabled ? 'فعال' : 'غیرفعال'} • پورت ${faNum(s.port)}</small></div></div>
+      <div class="meta">آدرس: ${esc(s.addr || DEFAULT_DOMAIN + ' (پیش‌فرض)')}<br>SNI: ${esc(s.sni || '(همان آدرس)')}<br>IPهای ترجیحی: ${faNum((s.preferredIPs || []).length)} عدد${(s.preferredIPs || []).length ? '<br>' + esc(s.preferredIPs.join(' ، ')) : ''}</div>
+      <div class="acts">
+        <button class="btn btn-sm btn-ghost" onclick="editServer('${s.id}')">ویرایش</button>
+        <button class="btn btn-sm btn-blue" onclick="toggleServer('${s.id}')">${s.enabled ? 'غیرفعال' : 'فعال'}سازی</button>
+        <button class="btn btn-sm btn-red" onclick="delServer('${s.id}')">حذف</button>
+      </div>
+    </div>`).join('') || '<div class="hint">سروری نیست — «سرور جدید» را بزنید.</div>';
+}
+function serverModal(s) {
+  const isEdit = !!s;
+  FLAG_SEL = isEdit ? s.flag : '🇺🇸';
+  openModal(`
+    <h3>${isEdit ? 'ویرایش سرور' : 'سرور جدید'}</h3>
+    <div class="field"><label>پرچم کشور</label><div class="flag-grid" id="flagGrid">
+      ${FLAGS.map(([f, n]) => `<div class="flag-opt ${f === FLAG_SEL ? 'sel' : ''}" data-f="${f}">${f}<small>${n}</small></div>`).join('')}
+    </div></div>
+    <div class="frow">
+      <div class="field"><label>نام مکان (روی کانفیگ می‌آید)</label><input id="svName" value="${isEdit ? esc(s.name) : 'آمریکا'}"></div>
+      <div class="field"><label>پورت</label><input type="number" id="svPort" value="${isEdit ? s.port : 443}" min="1" max="65535"></div>
+    </div>
+    <div class="field"><label>آدرس سرور (خالی = دامنه همین پنل)</label><input id="svAddr" style="direction:ltr; text-align:left" value="${isEdit ? esc(s.addr) : ''}" placeholder="${DEFAULT_DOMAIN}"></div>
+    <div class="frow">
+      <div class="field"><label>SNI (خالی = همان آدرس)</label><input id="svSni" style="direction:ltr; text-align:left" value="${isEdit ? esc(s.sni) : ''}"></div>
+      <div class="field"><label>مسکت WS (Host)</label><input id="svHost" style="direction:ltr; text-align:left" value="${isEdit ? esc(s.host) : ''}" placeholder="خالی = همان SNI"></div>
+    </div>
+    <div class="field"><label>پیشوند مسیر WS</label><input id="svPath" style="direction:ltr; text-align:left" value="${isEdit ? esc(s.pathPrefix) : '/vless'}"></div>
+    <div class="field"><label>IPهای ترجیحی (هر خط یک IP — پینگ کمتر برای اپراتور شما)</label>
+      <textarea id="svIPs" style="direction:ltr; text-align:left" placeholder="104.21.5.10&#10;172.67.2.1">${isEdit ? esc((s.preferredIPs || []).join('\n')) : ''}</textarea>
+      <button class="btn btn-sm btn-blue" id="btnResolveIPs" style="margin-top:8px">دریافت IPهای دامنه</button>
+    </div>
+    <div class="acts">
+      <button class="btn btn-gold" id="svSave">${isEdit ? 'ذخیره' : 'افزودن سرور'}</button>
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+    </div>`);
+  document.querySelectorAll('#flagGrid .flag-opt').forEach((el) => el.onclick = () => {
+    document.querySelectorAll('#flagGrid .flag-opt').forEach((x) => x.classList.remove('sel'));
+    el.classList.add('sel'); FLAG_SEL = el.dataset.f;
+  });
+  $('#btnResolveIPs').onclick = async () => {
+    const name = ($('#svAddr').value || DEFAULT_DOMAIN).trim();
+    if (!name) return toast('دامنه‌ای هست؟');
+    toast('در حال دریافت IPها…');
+    try {
+      const j = await api('/api/ipresolve?name=' + encodeURIComponent(name));
+      if (j.error) return toast(j.error);
+      if (!j.ips.length) return toast('IP پیدا نشد');
+      $('#svIPs').value = j.ips.join('\n');
+      toast(faNum(j.ips.length) + ' IP پیدا شد — سریع‌ترین را تست و انتخاب کنید');
+    } catch (e) { toast(e.message); }
+  };
+  $('#svSave').onclick = async () => {
+    const body = {
+      name: $('#svName').value.trim() || 'سرور', flag: FLAG_SEL, addr: $('#svAddr').value.trim(),
+      port: +$('#svPort').value || 443, sni: $('#svSni').value.trim(), host: $('#svHost').value.trim(),
+      pathPrefix: $('#svPath').value.trim() || '/vless', preferredIPs: $('#svIPs').value.split('\n')
+    };
+    try {
+      if (isEdit) { body.enabled = s.enabled; await api('/api/servers/' + s.id, { method: 'PUT', body }); toast('ذخیره شد ✓'); }
+      else { await api('/api/servers', { method: 'POST', body }); toast('سرور اضافه شد ✓'); }
+      closeModal(); loadServers();
+    } catch (e) { toast(e.message); }
+  };
+}
+$('#btnAddServer').onclick = () => serverModal(null);
+function editServer(id) { const s = SERVERS.find((x) => x.id === id); if (s) serverModal(s); }
+async function toggleServer(id) {
+  const s = SERVERS.find((x) => x.id === id);
+  try { await api('/api/servers/' + id, { method: 'PUT', body: { enabled: !s.enabled } }); loadServers(); } catch (e) { toast(e.message); }
+}
+async function delServer(id) {
+  if (!confirm('این سرور حذف شود؟ کانفیگ‌های مربوط به آن در ساب دیگر نمی‌آیند.')) return;
+  try { await api('/api/servers/' + id, { method: 'DELETE' }); toast('حذف شد'); loadServers(); } catch (e) { toast(e.message); }
+}
+$('#btnResolveDomain').onclick = () => {
+  api('/api/ipresolve?name=' + encodeURIComponent(DEFAULT_DOMAIN)).then((j) => {
+    if (j.error) return toast(j.error);
+    $('#domainIps').innerHTML = j.ips.map((ip) => `<div class="ip-line"><span style="flex:1">${esc(ip)}</span><button class="btn btn-sm btn-blue" onclick="copyText('${ip}')">کپی</button></div>`).join('') || '<div class="hint">IP پیدا نشد</div>';
+    if (j.ips.length) toast(faNum(j.ips.length) + ' IP — در تب سرورها داخل «IPهای ترجیحی» بگذارید');
+  }).catch((e) => toast(e.message));
+};
+$('#btnCopyPanelUrl').onclick = () => copyText(location.origin);
+
+/* ============ نمایندگی‌ها ============ */
+async function loadResellers() {
+  try { RESELLERS = (await api('/api/resellers')).resellers; renderResellers(); } catch (e) { toast(e.message); }
+}
+function renderResellers() {
+  $('#resellersList').innerHTML = RESELLERS.map((r) => {
+    const pct = r.volumeGB > 0 ? Math.min(100, (r.usedGB / r.volumeGB) * 100) : 0;
+    return `
+    <div class="sv-card ${r.enabled ? '' : 'off'}">
+      <div class="head"><span class="flag">🏢</span><div><b>${esc(r.name)}</b><small>${faNum(r.users)} کاربر • ${r.enabled ? 'فعال' : 'غیرفعال'}</small></div></div>
+      <div class="meta">حجم پنل: ${fmtGB(r.volumeGB)}<br>مصرف: ${faNum(r.usedGB)} از ${fmtGB(r.volumeGB)}</div>
+      <div class="bar"><i class="${pct >= 90 ? 'bad' : pct >= 70 ? 'warn' : ''}" style="width:${pct}%"></i></div>
+      <div class="acts">
+        <button class="btn btn-sm btn-ghost" onclick="editReseller('${r.id}')">ویرایش</button>
+        <button class="btn btn-sm btn-blue" onclick="showResellerCreds('${r.id}')">اطلاعات ورود</button>
+        <button class="btn btn-sm btn-red" onclick="delReseller('${r.id}')">حذف</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="hint">هنوز پنل نمایندگی‌ای نساخته‌اید.</div>';
+}
+function resellerModal(r) {
+  const isEdit = !!r;
+  const vol = r ? r.volumeGB : 100;
+  openModal(`
+    <h3>${isEdit ? 'ویرایش نمایندگی' : 'پنل نمایندگی جدید'}</h3>
+    <div class="field"><label>نام پنل نمایندگی</label><input id="rmName" value="${isEdit ? esc(r.name) : ''}" placeholder="مثلاً: فروشگاه علی"></div>
+    <div class="field"><label>رمز ورود نماینده ${isEdit ? '(خالی = بدون تغییر)' : ''}</label><input id="rmPass" placeholder="${isEdit ? 'بدون تغییر' : 'یک رمز تعیین کنید'}"></div>
+    <div class="field"><label>حجم پنل نمایندگی (${fmtGB(vol)})</label>
+      <input type="range" id="rmVol" min="100" max="1024" step="10" value="${vol}">
+      <div class="range-val" id="rmVolVal">${fmtGB(vol)}</div>
+    </div>
+    ${isEdit ? `<div class="field"><label>وضعیت</label><select id="rmEnabled"><option value="1" ${r.enabled ? 'selected' : ''}>فعال</option><option value="0" ${!r.enabled ? 'selected' : ''}>غیرفعال</option></select></div>` : ''}
+    <div class="hint">حجم ۱۰۲۴ گیگ = ۱ ترابایت. نماینده فقط کاربران خودش را می‌بیند و پرچم‌ها و سرورها را از شما می‌گیرد.</div>
+    <div class="acts">
+      <button class="btn btn-gold" id="rmSave">${isEdit ? 'ذخیره' : 'ساخت پنل نمایندگی'}</button>
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+    </div>`);
+  $('#rmVol').oninput = () => $('#rmVolVal').textContent = fmtGB(+$('#rmVol').value);
+  $('#rmSave').onclick = async () => {
+    const body = { name: $('#rmName').value.trim() || 'نماینده', volumeGB: +$('#rmVol').value };
+    const pass = $('#rmPass').value.trim();
+    if (!isEdit || pass) body.password = pass;
+    try {
+      if (isEdit) { body.enabled = $('#rmEnabled').value === '1'; await api('/api/resellers/' + r.id, { method: 'PUT', body }); toast('ذخیره شد ✓'); }
+      else { await api('/api/resellers', { method: 'POST', body }); toast('پنل نمایندگی ساخته شد ✓'); }
+      closeModal(); loadResellers();
+    } catch (e) { toast(e.message); }
+  };
+}
+$('#btnAddReseller').onclick = () => resellerModal(null);
+function editReseller(id) { const r = RESELLERS.find((x) => x.id === id); if (r) resellerModal(r); }
+function showResellerCreds(id) {
+  const r = RESELLERS.find((x) => x.id === id); if (!r) return;
+  openModal(`
+    <h3>اطلاعات ورود نمایندگی — ${esc(r.name)}</h3>
+    <div class="hint">آدرس ورود: همان آدرس این پنل<br>رمز ورود: رمزی که هنگام ساخت/ویرایش تعیین کردید<br>بعد از ورود، پنل به حالت نمایندگی می‌رود و فقط کاربران خودش را می‌بیند.</div>
+    <div class="link-box"><input id="rcLink" readonly value="${location.origin}"><button class="btn btn-sm btn-blue" onclick="copyText(document.getElementById('rcLink').value)">کپی آدرس</button></div>
+    <div class="acts"><button class="btn btn-ghost" onclick="closeModal()">بستن</button></div>`);
+}
+async function delReseller(id) {
+  if (!confirm('این نمایندگی و همه کاربرانش حذف شود؟')) return;
+  try { await api('/api/resellers/' + id, { method: 'DELETE' }); toast('حذف شد'); loadResellers(); } catch (e) { toast(e.message); }
+}
+
+/* ============ تنظیمات ============ */
+async function loadSettings() {
+  $('#setPanelName').value = ME.panelName || '';
+  $('#setAnnounce').value = ME.announce || '';
+}
+$('#btnSaveSettings').onclick = async () => {
+  const body = { panelName: $('#setPanelName').value.trim(), announce: $('#setAnnounce').value };
+  const p = $('#setPassword').value.trim(); if (p) body.adminPassword = p;
+  try {
+    await api('/api/settings', { method: 'PUT', body });
+    ME = await api('/api/me');
+    $('#sidePanelName').textContent = ME.panelName;
+    document.title = 'V2RayStar | ' + ME.panelName;
+    $('#setPassword').value = '';
+    toast('تنظیمات ذخیره شد ✓');
+  } catch (e) { toast(e.message); }
+};
+
+/* ============ شروع ============ */
+(async function init() {
+  if (!TOKEN) return;
+  try { await bootApp(); } catch (e) { logout(true); }
+})();
+</script>
+</body>
+</html>
