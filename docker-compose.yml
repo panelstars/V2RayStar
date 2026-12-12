@@ -1,0 +1,13 @@
+services:
+  panelstars:
+    build: .
+    container_name: panelstars
+    restart: unless-stopped
+    ports:
+      - "8000:7860"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-panelstars2026}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-}
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
